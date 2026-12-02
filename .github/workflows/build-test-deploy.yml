@@ -31,6 +31,8 @@ jobs:
     permissions:
       contents: read
       checks: write
+      code-quality: write
+      pull-requests: read
     uses: RakambdaOrg/rakambda-github-workflows/.github/workflows/gradle-module-test.yml@main
     with:
       module: miner
@@ -45,6 +47,8 @@ jobs:
     permissions:
       contents: read
       checks: write
+      code-quality: write
+      pull-requests: read
     uses: RakambdaOrg/rakambda-github-workflows/.github/workflows/gradle-module-test.yml@main
     with:
       module: viewer
