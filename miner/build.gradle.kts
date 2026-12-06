@@ -148,7 +148,7 @@ testlogger {
 
 jib {
     from {
-        image = "azul/zulu-openjdk:22-jre-headless"
+        image = "azul/zulu-openjdk:27-jre-headless"
         platforms {
             platform {
                 os = "linux"
