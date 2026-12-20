@@ -1,7 +1,7 @@
 [versions]
 slf4j-version = "2.0.20"
 log4j2-version = "2.26.1"
-unirest-version = "4.12.15"
+unirest-version = "4.13.1"
 picocli-version = "4.7.7"
 jackson-version = "2.23.0"
 jsonschema-generator-version = "5.0.0"
@@ -47,6 +47,7 @@ unirestBom = { group = "com.konghq", name = "unirest-java-bom", version.ref = "u
 unirest-java = { group = "com.konghq", name = "unirest-java-core" }
 unirest-modules-jackson = { group = "com.konghq", name = "unirest-modules-jackson" }
 unirestMocks = { group = "com.konghq", name = "unirest-modules-mocks" }
+unirest-cookie-management = { group = "com.konghq", name = "unirest-cookie-management" }
 picocli = { group = "info.picocli", name = "picocli", version.ref = "picocli-version" }
 jacksonBom = { group = "com.fasterxml.jackson", name = "jackson-bom", version.ref = "jackson-version"}
 jackson-core = { group = "com.fasterxml.jackson.core", name = "jackson-core" }
@@ -90,7 +91,7 @@ rerunnerJupiter = { group = "io.github.artsok", name = "rerunner-jupiter", versi
 [bundles]
 jackson = ["jackson-core", "jackson-annotations", "jackson-databind", "jackson-jsr310"]
 log4j2 = ["log4j2-core", "log4j2-slf4j", "log4j2-json"]
-unirest = ["unirest-java", "unirest-modules-jackson"]
+unirest = ["unirest-java", "unirest-modules-jackson", "unirest-cookie-management"]
 flyway = ["flyway-core", "flyway-mysql", "flyway-postgresql"]
 selenide = ["selenide", "selenide-proxy"]
 jsonschemaGenerator = ["jsonschema-generator", "jsonschema-module-jackson"]
