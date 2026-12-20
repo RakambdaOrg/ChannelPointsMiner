@@ -32,6 +32,7 @@ import fr.rakambda.channelpointsminer.miner.event.manager.IEventManager;
 import fr.rakambda.channelpointsminer.miner.log.UnirestLogger;
 import fr.rakambda.channelpointsminer.miner.util.CommonUtils;
 import fr.rakambda.channelpointsminer.miner.util.json.JacksonUtils;
+import kong.unirest.cookies.BrowserLikeCookieManager;
 import kong.unirest.core.HeaderNames;
 import kong.unirest.core.Unirest;
 import kong.unirest.core.UnirestInstance;
@@ -60,7 +61,7 @@ public class ApiFactory{
 	private static UnirestInstance createUnirestInstance(@Nullable TwitchClient twitchClient){
 		var unirest = Unirest.spawnInstance();
 		unirest.config()
-				.enableCookieManagement(true)
+				.cookieHandling(new BrowserLikeCookieManager())
 				.setObjectMapper(new JacksonObjectMapper(JacksonUtils.getMapper()))
 				.interceptor(new UnirestLogger());
 		

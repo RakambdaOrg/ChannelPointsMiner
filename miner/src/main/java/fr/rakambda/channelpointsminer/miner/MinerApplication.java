@@ -10,6 +10,7 @@ import fr.rakambda.channelpointsminer.miner.factory.TimeFactory;
 import fr.rakambda.channelpointsminer.miner.log.UnirestLogger;
 import fr.rakambda.channelpointsminer.miner.util.GitProperties;
 import fr.rakambda.channelpointsminer.miner.util.json.JacksonUtils;
+import kong.unirest.cookies.BrowserLikeCookieManager;
 import kong.unirest.core.Unirest;
 import kong.unirest.modules.jackson.JacksonObjectMapper;
 import lombok.SneakyThrows;
@@ -72,7 +73,7 @@ public class MinerApplication{
 	
 	private static void preSetup(){
 		Unirest.config()
-				.enableCookieManagement(true)
+				.cookieHandling(new BrowserLikeCookieManager())
 				.setObjectMapper(new JacksonObjectMapper(JacksonUtils.getMapper()))
 				.setDefaultHeader(USER_AGENT, "Mozilla/5.0 (X11; Linux x86_64; rv:104.0) Gecko/20100101 Firefox/104.0")
 				.interceptor(new UnirestLogger());
