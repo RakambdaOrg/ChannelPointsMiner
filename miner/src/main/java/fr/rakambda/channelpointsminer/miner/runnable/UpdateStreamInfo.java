@@ -137,27 +137,40 @@ public class UpdateStreamInfo implements Runnable{
 	private void updateCampaigns(@NonNull Streamer streamer){
 		log.trace("Updating campaigns");
 		if(streamer.isParticipateCampaigns() && streamer.isStreaming() && streamer.isStreamingGame()){
-			var dropChannelCampaignsProgress = miner.getGqlApi().dropChannelCampaignsProgress(streamer.getId())
-					.map(GQLResponse::getData);
-			
-			dropChannelCampaignsProgress.ifPresentOrElse(
-					streamer::setDropChannelCampaignsProgress,
-					() -> streamer.setDropChannelCampaignsProgress(null));
-			
+			var dropChannelCampaignsProgress = fetchCampaigns(streamer);
+
 			if(streamer.isDismissKnownGlobalCampaigns()){
-				dropChannelCampaignsProgress.stream()
+				var hiddenCount = dropChannelCampaignsProgress.stream()
 						.map(DropChannelCampaignsProgressData::getChannelDropCampaignsProgress)
 						.flatMap(Collection::stream)
 						.filter(DropsCampaign::isPermanentlyDismissible)
-						.forEach(dropCampaign -> dismissCampaign(miner, streamer, dropCampaign));
+						.filter(dropCampaign -> dismissCampaign(streamer, dropCampaign))
+						.count();
+
+				// Refresh only once: Twitch may still return a campaign that has just been dismissed.
+				if(hiddenCount > 0){
+					fetchCampaigns(streamer);
+				}
 			}
 		}
 		else{
 			streamer.setDropChannelCampaignsProgress(null);
 		}
 	}
-	
-	private void dismissCampaign(@NonNull IMiner miner, @NonNull Streamer streamer, @NonNull DropsCampaign dropsCampaign){
+
+	@NonNull
+	private Optional<DropChannelCampaignsProgressData> fetchCampaigns(@NonNull Streamer streamer){
+		var dropChannelCampaignsProgress = miner.getGqlApi().dropChannelCampaignsProgress(streamer.getId())
+				.map(GQLResponse::getData);
+
+		dropChannelCampaignsProgress.ifPresentOrElse(
+				streamer::setDropChannelCampaignsProgress,
+				() -> streamer.setDropChannelCampaignsProgress(null));
+
+		return dropChannelCampaignsProgress;
+	}
+
+	private boolean dismissCampaign(@NonNull Streamer streamer, @NonNull DropsCampaign dropsCampaign){
 		var result = miner.getGqlApi().setDropsCommunityHighlightToHidden(streamer.getId(), dropsCampaign.getId());
 		var isHidden = result
 				.map(GQLResponse::getData)
@@ -166,6 +179,6 @@ public class UpdateStreamInfo implements Runnable{
 				.orElse(false);
 		
 		log.info("Dismissed campaign {} on streamer {}, result {}", dropsCampaign, streamer, isHidden);
-		miner.updateStreamerInfos(streamer);
+		return isHidden;
 	}
 }

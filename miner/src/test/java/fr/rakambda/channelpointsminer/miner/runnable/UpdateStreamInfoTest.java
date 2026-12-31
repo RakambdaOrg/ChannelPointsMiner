@@ -6,8 +6,10 @@ import fr.rakambda.channelpointsminer.miner.api.gql.gql.data.channelpointscontex
 import fr.rakambda.channelpointsminer.miner.api.gql.gql.data.chatroombanstatus.ChatRoomBanStatusData;
 import fr.rakambda.channelpointsminer.miner.api.gql.gql.data.dropchannelcampaignsprogress.DropChannelCampaignsProgressData;
 import fr.rakambda.channelpointsminer.miner.api.gql.gql.data.playbackaccesstoken.PlaybackAccessTokenData;
+import fr.rakambda.channelpointsminer.miner.api.gql.gql.data.setdropscommunityhighlighttohidden.SetDropsCommunityHighlightToHiddenData;
 import fr.rakambda.channelpointsminer.miner.api.gql.gql.data.types.ChatRoomBanStatus;
 import fr.rakambda.channelpointsminer.miner.api.gql.gql.data.types.DropsCampaign;
+import fr.rakambda.channelpointsminer.miner.api.gql.gql.data.types.SetDropsCommunityHighlightToHiddenPayload;
 import fr.rakambda.channelpointsminer.miner.api.gql.gql.data.types.StreamPlaybackAccessToken;
 import fr.rakambda.channelpointsminer.miner.api.gql.gql.data.types.User;
 import fr.rakambda.channelpointsminer.miner.api.gql.gql.data.videoplayerstreaminfooverlaychannel.VideoPlayerStreamInfoOverlayChannelData;
@@ -90,7 +92,13 @@ class UpdateStreamInfoTest{
 	private DropChannelCampaignsProgressData dropChannelCampaignsProgressData;
 	@Mock
 	private DropsCampaign dropsCampaign;
-	
+	@Mock
+	private GQLResponse<SetDropsCommunityHighlightToHiddenData> gqlResponseHidden;
+	@Mock
+	private SetDropsCommunityHighlightToHiddenData hiddenData;
+	@Mock
+	private SetDropsCommunityHighlightToHiddenPayload hiddenPayload;
+
 	private URL spadeUrl;
 	private URL m3u8Url;
 	private URL streamerUrl;
@@ -467,6 +475,34 @@ class UpdateStreamInfoTest{
 		}
 	}
 	
+	@Test
+	void updateWithDataStreamingUpdateCampaignRefreshedOnceWhenDismissedCampaignIsStillReturned(){
+		try(var timeFactory = mockStatic(TimeFactory.class)){
+			timeFactory.when(TimeFactory::now).thenReturn(NOW);
+
+			when(streamer.isStreaming()).thenReturn(true);
+			when(streamer.isDismissKnownGlobalCampaigns()).thenReturn(true);
+			when(streamer.isStreamingGame()).thenReturn(true);
+			when(streamer.getSpadeUrl()).thenReturn(spadeUrl);
+			when(gqlApi.videoPlayerStreamInfoOverlayChannel(STREAMER_USERNAME)).thenReturn(Optional.of(gqlResponseVideoPlayer));
+			when(gqlApi.channelPointsContext(STREAMER_USERNAME)).thenReturn(Optional.of(gqlResponseChannelPoints));
+			when(gqlApi.dropChannelCampaignsProgress(STREAMER_ID)).thenReturn(Optional.of(dropChannelCampaignsProgress));
+			when(gqlApi.chatRoomBanStatus(STREAMER_ID, ACCOUNT_ID)).thenReturn(Optional.of(gqlResponseChatRoomBanStatus));
+			when(gqlApi.setDropsCommunityHighlightToHidden(STREAMER_ID, CAMPAIGN_ID)).thenReturn(Optional.of(gqlResponseHidden));
+			when(gqlResponseHidden.getData()).thenReturn(hiddenData);
+			when(hiddenData.getSetDropsCommunityHighlightToHiddenPayload()).thenReturn(hiddenPayload);
+			when(hiddenPayload.isHidden()).thenReturn(true);
+			when(dropsCampaign.isPermanentlyDismissible()).thenReturn(true);
+
+			assertDoesNotThrow(() -> tested.run(streamer));
+
+			verify(gqlApi).setDropsCommunityHighlightToHidden(STREAMER_ID, CAMPAIGN_ID);
+			verify(gqlApi, times(2)).dropChannelCampaignsProgress(STREAMER_ID);
+			verify(streamer, times(2)).setDropChannelCampaignsProgress(dropChannelCampaignsProgressData);
+			verify(miner, never()).updateStreamerInfos(any());
+		}
+	}
+
 	@Test
 	void updateWithDataStreamingUpdateCampaignNoResponse(){
 		try(var timeFactory = mockStatic(TimeFactory.class)){
